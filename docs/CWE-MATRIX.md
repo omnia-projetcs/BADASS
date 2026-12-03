@@ -2,7 +2,7 @@
 
 Source: MITRE CWE **4.20**. All **1450** entries from the imported snapshot are included.
 
-**106 implemented weaknesses**, **863 gaps**, **481 category/view entries**.
+**108 implemented weaknesses**, **861 gaps**, **481 category/view entries**.
 
 `implemented` means source pairs and vectors exist, not that a scanner detected them or a runtime was available.
 Test results are tracked separately. `gap` is an unimplemented weakness. `taxonomy-only` is a category or view.
@@ -105,7 +105,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-91 | XML Injection (aka Blind XPath Injection) | weakness | Draft | gap |  |
 | CWE-92 | DEPRECATED: Improper Sanitization of Custom Special Characters | weakness | Deprecated | gap |  |
 | CWE-93 | Improper Neutralization of CRLF Sequences ('CRLF Injection') | weakness | Draft | gap |  |
-| CWE-94 | Improper Control of Generation of Code ('Code Injection') | weakness | Draft | gap |  |
+| CWE-94 | Improper Control of Generation of Code ('Code Injection') | weakness | Draft | implemented | [python/litellm-guardrail-sandbox-escape](../labs/python/litellm-guardrail-sandbox-escape/README.md) |
 | CWE-95 | Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection') | weakness | Incomplete | implemented | [python/code-injection](../labs/python/code-injection/README.md) |
 | CWE-96 | Improper Neutralization of Directives in Statically Saved Code ('Static Code Injection') | weakness | Draft | gap |  |
 | CWE-97 | Improper Neutralization of Server-Side Includes (SSI) Within a Web Page | weakness | Draft | gap |  |
@@ -299,7 +299,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-285 | Improper Authorization | weakness | Draft | gap |  |
 | CWE-286 | Incorrect User Management | weakness | Incomplete | gap |  |
 | CWE-287 | Improper Authentication | weakness | Draft | implemented | [rest-api/broken-authentication](../labs/rest-api/broken-authentication/README.md) |
-| CWE-288 | Authentication Bypass Using an Alternate Path or Channel | weakness | Incomplete | implemented | [python/factory-auth-bypass](../labs/python/factory-auth-bypass/README.md), [python/teamcity-dispatch-bypass](../labs/python/teamcity-dispatch-bypass/README.md), [python/fortios-forwarded-auth](../labs/python/fortios-forwarded-auth/README.md) |
+| CWE-288 | Authentication Bypass Using an Alternate Path or Channel | weakness | Incomplete | implemented | [python/factory-auth-bypass](../labs/python/factory-auth-bypass/README.md), [python/teamcity-dispatch-bypass](../labs/python/teamcity-dispatch-bypass/README.md), [python/fortios-forwarded-auth](../labs/python/fortios-forwarded-auth/README.md), [python/drupal-fail2install-reopen](../labs/python/drupal-fail2install-reopen/README.md) |
 | CWE-289 | Authentication Bypass by Alternate Name | weakness | Incomplete | gap |  |
 | CWE-290 | Authentication Bypass by Spoofing | weakness | Incomplete | gap |  |
 | CWE-291 | Reliance on IP Address for Authentication | weakness | Incomplete | gap |  |
@@ -378,7 +378,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-364 | Signal Handler Race Condition | weakness | Incomplete | gap |  |
 | CWE-365 | DEPRECATED: Race Condition in Switch | weakness | Deprecated | gap |  |
 | CWE-366 | Race Condition within a Thread | weakness | Draft | gap |  |
-| CWE-367 | Time-of-check Time-of-use (TOCTOU) Race Condition | weakness | Incomplete | implemented | [python/file-create-race](../labs/python/file-create-race/README.md), [ai/hitl-approval-toctou](../labs/ai/hitl-approval-toctou/README.md), [python/phpaftershell-session-overwrite](../labs/python/phpaftershell-session-overwrite/README.md) |
+| CWE-367 | Time-of-check Time-of-use (TOCTOU) Race Condition | weakness | Incomplete | implemented | [python/file-create-race](../labs/python/file-create-race/README.md), [ai/hitl-approval-toctou](../labs/ai/hitl-approval-toctou/README.md), [python/phpaftershell-session-overwrite](../labs/python/phpaftershell-session-overwrite/README.md), [python/wordpress-upgrade-toctou](../labs/python/wordpress-upgrade-toctou/README.md) |
 | CWE-368 | Context Switching Race Condition | weakness | Draft | gap |  |
 | CWE-369 | Divide By Zero | weakness | Draft | gap |  |
 | CWE-370 | Missing Check for Certificate Revocation after Initial Check | weakness | Draft | gap |  |
@@ -427,7 +427,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-413 | Improper Resource Locking | weakness | Draft | gap |  |
 | CWE-414 | Missing Lock Check | weakness | Draft | gap |  |
 | CWE-415 | Double Free | weakness | Draft | implemented | [c/double-free](../labs/c/double-free/README.md), [cpp/double-free](../labs/cpp/double-free/README.md) |
-| CWE-416 | Use After Free | weakness | Stable | implemented | [c/use-after-free](../labs/c/use-after-free/README.md), [cpp/use-after-free](../labs/cpp/use-after-free/README.md), [c/php2shell-oom](../labs/c/php2shell-oom/README.md), [c/php2shell-stale-state](../labs/c/php2shell-stale-state/README.md) |
+| CWE-416 | Use After Free | weakness | Stable | implemented | [c/use-after-free](../labs/c/use-after-free/README.md), [cpp/use-after-free](../labs/cpp/use-after-free/README.md), [c/php2shell-oom](../labs/c/php2shell-oom/README.md), [c/php2shell-stale-state](../labs/c/php2shell-stale-state/README.md), [c/nginx-http3-quic-uaf](../labs/c/nginx-http3-quic-uaf/README.md) |
 | CWE-417 | Communication Channel Errors | category | Draft | taxonomy-only |  |
 | CWE-418 | DEPRECATED: Channel Errors | category | Deprecated | taxonomy-only |  |
 | CWE-419 | Unprotected Primary Channel | weakness | Draft | gap |  |
@@ -445,7 +445,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-431 | Missing Handler | weakness | Draft | gap |  |
 | CWE-432 | Dangerous Signal Handler not Disabled During Sensitive Operations | weakness | Draft | gap |  |
 | CWE-433 | Unparsed Raw Web Content Delivery | weakness | Incomplete | gap |  |
-| CWE-434 | Unrestricted Upload of File with Dangerous Type | weakness | Draft | implemented | [python/unrestricted-upload](../labs/python/unrestricted-upload/README.md), [php/unrestricted-upload](../labs/php/unrestricted-upload/README.md) |
+| CWE-434 | Unrestricted Upload of File with Dangerous Type | weakness | Draft | implemented | [python/unrestricted-upload](../labs/python/unrestricted-upload/README.md), [php/unrestricted-upload](../labs/php/unrestricted-upload/README.md), [python/wordpress-upgrade-toctou](../labs/python/wordpress-upgrade-toctou/README.md) |
 | CWE-435 | Improper Interaction Between Multiple Correctly-Behaving Entities | weakness | Draft | gap |  |
 | CWE-436 | Interpretation Conflict | weakness | Incomplete | implemented | [python/json-parser-conflict](../labs/python/json-parser-conflict/README.md), [python/php-session-serializer-mismatch](../labs/python/php-session-serializer-mismatch/README.md) |
 | CWE-437 | Incomplete Model of Endpoint Features | weakness | Incomplete | gap |  |
@@ -481,7 +481,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-467 | Use of sizeof() on a Pointer Type | weakness | Draft | gap |  |
 | CWE-468 | Incorrect Pointer Scaling | weakness | Incomplete | gap |  |
 | CWE-469 | Use of Pointer Subtraction to Determine Size | weakness | Draft | gap |  |
-| CWE-470 | Use of Externally-Controlled Input to Select Classes or Code ('Unsafe Reflection') | weakness | Draft | implemented | [python/activemq-openwire-type](../labs/python/activemq-openwire-type/README.md) |
+| CWE-470 | Use of Externally-Controlled Input to Select Classes or Code ('Unsafe Reflection') | weakness | Draft | implemented | [python/activemq-openwire-type](../labs/python/activemq-openwire-type/README.md), [python/axis-unsafe-reflection](../labs/python/axis-unsafe-reflection/README.md) |
 | CWE-471 | Modification of Assumed-Immutable Data (MAID) | weakness | Draft | gap |  |
 | CWE-472 | External Control of Assumed-Immutable Web Parameter | weakness | Draft | implemented | [ai/memory-poisoning](../labs/ai/memory-poisoning/README.md) |
 | CWE-473 | PHP External Variable Modification | weakness | Draft | gap |  |
@@ -513,7 +513,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-499 | Serializable Class Containing Sensitive Data | weakness | Draft | gap |  |
 | CWE-500 | Public Static Field Not Marked Final | weakness | Draft | gap |  |
 | CWE-501 | Trust Boundary Violation | weakness | Draft | gap |  |
-| CWE-502 | Deserialization of Untrusted Data | weakness | Draft | implemented | [python/unsafe-deserialization](../labs/python/unsafe-deserialization/README.md), [java/unsafe-deserialization](../labs/java/unsafe-deserialization/README.md), [dotnet/unsafe-deserialization](../labs/dotnet/unsafe-deserialization/README.md), [php/unsafe-deserialization](../labs/php/unsafe-deserialization/README.md), [ruby/unsafe-deserialization](../labs/ruby/unsafe-deserialization/README.md), [node/unsafe-deserialization](../labs/node/unsafe-deserialization/README.md), [python/phpaftershell-session-overwrite](../labs/python/phpaftershell-session-overwrite/README.md), [python/php-session-serializer-mismatch](../labs/python/php-session-serializer-mismatch/README.md) |
+| CWE-502 | Deserialization of Untrusted Data | weakness | Draft | implemented | [python/unsafe-deserialization](../labs/python/unsafe-deserialization/README.md), [java/unsafe-deserialization](../labs/java/unsafe-deserialization/README.md), [dotnet/unsafe-deserialization](../labs/dotnet/unsafe-deserialization/README.md), [php/unsafe-deserialization](../labs/php/unsafe-deserialization/README.md), [ruby/unsafe-deserialization](../labs/ruby/unsafe-deserialization/README.md), [node/unsafe-deserialization](../labs/node/unsafe-deserialization/README.md), [python/phpaftershell-session-overwrite](../labs/python/phpaftershell-session-overwrite/README.md), [python/php-session-serializer-mismatch](../labs/python/php-session-serializer-mismatch/README.md), [python/puppet-rich-data-deserialization](../labs/python/puppet-rich-data-deserialization/README.md) |
 | CWE-503 | DEPRECATED: Byte/Object Code | category | Deprecated | taxonomy-only |  |
 | CWE-504 | DEPRECATED: Motivation/Intent | category | Deprecated | taxonomy-only |  |
 | CWE-505 | DEPRECATED: Intentionally Introduced Weakness | category | Deprecated | taxonomy-only |  |
@@ -647,7 +647,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-633 | DEPRECATED: Weaknesses that Affect Memory | category | Deprecated | taxonomy-only |  |
 | CWE-634 | DEPRECATED: Weaknesses that Affect System Processes | category | Deprecated | taxonomy-only |  |
 | CWE-635 | Weaknesses Originally Used by NVD from 2008 to 2016 | view | Obsolete | taxonomy-only |  |
-| CWE-636 | Not Failing Securely ('Failing Open') | weakness | Draft | implemented | [python/fail-open](../labs/python/fail-open/README.md), [cgi/fail-open](../labs/cgi/fail-open/README.md), [rest-api/fail-open](../labs/rest-api/fail-open/README.md), [ai/fail-open](../labs/ai/fail-open/README.md), [c/fail-open](../labs/c/fail-open/README.md), [cpp/fail-open](../labs/cpp/fail-open/README.md), [node/fail-open](../labs/node/fail-open/README.md), [typescript/fail-open](../labs/typescript/fail-open/README.md), [php/fail-open](../labs/php/fail-open/README.md), [ruby/fail-open](../labs/ruby/fail-open/README.md), [go/fail-open](../labs/go/fail-open/README.md), [java/fail-open](../labs/java/fail-open/README.md), [dotnet/fail-open](../labs/dotnet/fail-open/README.md), [rust/fail-open](../labs/rust/fail-open/README.md) |
+| CWE-636 | Not Failing Securely ('Failing Open') | weakness | Draft | implemented | [python/fail-open](../labs/python/fail-open/README.md), [cgi/fail-open](../labs/cgi/fail-open/README.md), [rest-api/fail-open](../labs/rest-api/fail-open/README.md), [ai/fail-open](../labs/ai/fail-open/README.md), [c/fail-open](../labs/c/fail-open/README.md), [cpp/fail-open](../labs/cpp/fail-open/README.md), [node/fail-open](../labs/node/fail-open/README.md), [typescript/fail-open](../labs/typescript/fail-open/README.md), [php/fail-open](../labs/php/fail-open/README.md), [ruby/fail-open](../labs/ruby/fail-open/README.md), [go/fail-open](../labs/go/fail-open/README.md), [java/fail-open](../labs/java/fail-open/README.md), [dotnet/fail-open](../labs/dotnet/fail-open/README.md), [rust/fail-open](../labs/rust/fail-open/README.md), [python/drupal-fail2install-reopen](../labs/python/drupal-fail2install-reopen/README.md) |
 | CWE-637 | Unnecessary Complexity in Protection Mechanism (Not Using 'Economy of Mechanism') | weakness | Draft | gap |  |
 | CWE-638 | Not Using Complete Mediation | weakness | Draft | gap |  |
 | CWE-639 | Authorization Bypass Through User-Controlled Key | weakness | Incomplete | implemented | [python/idor](../labs/python/idor/README.md), [rest-api/bola](../labs/rest-api/bola/README.md), [cgi/idor](../labs/cgi/idor/README.md), [ai/idor](../labs/ai/idor/README.md), [c/idor](../labs/c/idor/README.md), [cpp/idor](../labs/cpp/idor/README.md), [node/idor](../labs/node/idor/README.md), [typescript/idor](../labs/typescript/idor/README.md), [php/idor](../labs/php/idor/README.md), [ruby/idor](../labs/ruby/idor/README.md), [go/idor](../labs/go/idor/README.md), [java/idor](../labs/java/idor/README.md), [dotnet/idor](../labs/dotnet/idor/README.md), [rust/idor](../labs/rust/idor/README.md) |
@@ -704,7 +704,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-690 | Unchecked Return Value to NULL Pointer Dereference | weakness | Draft | gap |  |
 | CWE-691 | Insufficient Control Flow Management | weakness | Draft | gap |  |
 | CWE-692 | Incomplete Denylist to Cross-Site Scripting | weakness | Draft | gap |  |
-| CWE-693 | Protection Mechanism Failure | weakness | Draft | gap |  |
+| CWE-693 | Protection Mechanism Failure | weakness | Draft | implemented | [python/litellm-guardrail-sandbox-escape](../labs/python/litellm-guardrail-sandbox-escape/README.md) |
 | CWE-694 | Use of Multiple Resources with Duplicate Identifier | weakness | Incomplete | gap |  |
 | CWE-695 | Use of Low-Level Functionality | weakness | Incomplete | gap |  |
 | CWE-696 | Incorrect Behavior Order | weakness | Incomplete | gap |  |
@@ -874,7 +874,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-860 | The CERT Oracle Secure Coding Standard for Java (2011) Chapter 17 - Runtime Environment (ENV) | category | Obsolete | taxonomy-only |  |
 | CWE-861 | The CERT Oracle Secure Coding Standard for Java (2011) Chapter 18 - Miscellaneous (MSC) | category | Obsolete | taxonomy-only |  |
 | CWE-862 | Missing Authorization | weakness | Incomplete | implemented | [rest-api/function-authorization](../labs/rest-api/function-authorization/README.md), [ai/excessive-agency](../labs/ai/excessive-agency/README.md), [python/missing-authorization](../labs/python/missing-authorization/README.md), [cgi/missing-authorization](../labs/cgi/missing-authorization/README.md), [c/missing-authorization](../labs/c/missing-authorization/README.md), [cpp/missing-authorization](../labs/cpp/missing-authorization/README.md), [node/missing-authorization](../labs/node/missing-authorization/README.md), [typescript/missing-authorization](../labs/typescript/missing-authorization/README.md), [php/missing-authorization](../labs/php/missing-authorization/README.md), [ruby/missing-authorization](../labs/ruby/missing-authorization/README.md), [go/missing-authorization](../labs/go/missing-authorization/README.md), [java/missing-authorization](../labs/java/missing-authorization/README.md), [dotnet/missing-authorization](../labs/dotnet/missing-authorization/README.md), [rust/missing-authorization](../labs/rust/missing-authorization/README.md) |
-| CWE-863 | Incorrect Authorization | weakness | Incomplete | implemented | [ai/cross-tenant-retrieval](../labs/ai/cross-tenant-retrieval/README.md), [rest-api/multi-tenant-authorization](../labs/rest-api/multi-tenant-authorization/README.md), [ai/tool-argument-scope](../labs/ai/tool-argument-scope/README.md), [python/jwt-disabled-user](../labs/python/jwt-disabled-user/README.md), [rest-api/tenant-admin-scope](../labs/rest-api/tenant-admin-scope/README.md), [rest-api/tenant-export-worker](../labs/rest-api/tenant-export-worker/README.md), [rest-api/tenant-bulk-update](../labs/rest-api/tenant-bulk-update/README.md), [rest-api/tenant-signed-download](../labs/rest-api/tenant-signed-download/README.md), [rest-api/tenant-session-switch](../labs/rest-api/tenant-session-switch/README.md), [python/query-clause-authorization](../labs/python/query-clause-authorization/README.md) |
+| CWE-863 | Incorrect Authorization | weakness | Incomplete | implemented | [ai/cross-tenant-retrieval](../labs/ai/cross-tenant-retrieval/README.md), [rest-api/multi-tenant-authorization](../labs/rest-api/multi-tenant-authorization/README.md), [ai/tool-argument-scope](../labs/ai/tool-argument-scope/README.md), [python/jwt-disabled-user](../labs/python/jwt-disabled-user/README.md), [rest-api/tenant-admin-scope](../labs/rest-api/tenant-admin-scope/README.md), [rest-api/tenant-export-worker](../labs/rest-api/tenant-export-worker/README.md), [rest-api/tenant-bulk-update](../labs/rest-api/tenant-bulk-update/README.md), [rest-api/tenant-signed-download](../labs/rest-api/tenant-signed-download/README.md), [rest-api/tenant-session-switch](../labs/rest-api/tenant-session-switch/README.md), [python/query-clause-authorization](../labs/python/query-clause-authorization/README.md), [python/acronis-backup-authz-bypass](../labs/python/acronis-backup-authz-bypass/README.md) |
 | CWE-864 | 2011 Top 25 - Insecure Interaction Between Components | category | Obsolete | taxonomy-only |  |
 | CWE-865 | 2011 Top 25 - Risky Resource Management | category | Obsolete | taxonomy-only |  |
 | CWE-866 | 2011 Top 25 - Porous Defenses | category | Obsolete | taxonomy-only |  |

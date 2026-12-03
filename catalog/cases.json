@@ -45870,5 +45870,758 @@
     ],
     "vulnerable": "labs/python/crypto-rsa-encryption-padding/vulnerable/inventory.json",
     "fixed": "labs/python/crypto-rsa-encryption-padding/fixed/inventory.json"
+  },
+  {
+    "id": "c/nginx-http3-quic-uaf",
+    "language": "c",
+    "family": "nginx2root",
+    "cve": [
+      "CVE-2026-121810"
+    ],
+    "cwe": [
+      "CWE-416"
+    ],
+    "owasp": [
+      "A06:2025",
+      "A10:2025"
+    ],
+    "description": "An original native C model of NGINX2Root HTTP/3 (QUIC) connection-draining use-after-free. Draining frees the QUIC connection while a pending stream still references it; upstream routing then reads freed memory. AddressSanitizer detects the heap-use-after-free. No NGINX code or QUIC listener is embedded.",
+    "remediation": "Detach and invalidate child stream references before freeing a draining QUIC connection, and refuse upstream routing when the connection pointer is cleared. Real NGINX deployments require upgrading to NGINX 1.31.9+ or 1.30.7+.",
+    "scope": "native-model",
+    "references": [
+      {
+        "title": "NGINX CVE-2026-121810 — HTTP/3 QUIC connection-draining use-after-free",
+        "url": "https://nginx.org/en/security_advisories.html"
+      }
+    ],
+    "tests": [
+      {
+        "name": "normal stream routing",
+        "kind": "benign",
+        "input": "normal:/api",
+        "vulnerable": {
+          "equals": "ROUTED:backend.internal:/api"
+        },
+        "fixed": {
+          "equals": "ROUTED:backend.internal:/api"
+        }
+      },
+      {
+        "name": "draining connection causes stream uaf",
+        "kind": "attack",
+        "input": "drain:/api",
+        "vulnerable": {
+          "stderr_contains": "AddressSanitizer: heap-use-after-free"
+        },
+        "fixed": {
+          "equals": "DRAINED"
+        }
+      },
+      {
+        "name": "unknown mode",
+        "kind": "robustness",
+        "input": "other:/api",
+        "vulnerable": {
+          "equals": "INVALID"
+        },
+        "fixed": {
+          "equals": "INVALID"
+        }
+      },
+      {
+        "name": "empty input",
+        "kind": "robustness",
+        "input": "",
+        "vulnerable": {
+          "equals": "INVALID"
+        },
+        "fixed": {
+          "equals": "INVALID"
+        }
+      }
+    ],
+    "vulnerable": "labs/c/nginx-http3-quic-uaf/vulnerable/main.c",
+    "fixed": "labs/c/nginx-http3-quic-uaf/fixed/main.c"
+  },
+  {
+    "id": "python/puppet-rich-data-deserialization",
+    "language": "python",
+    "family": "puppet",
+    "cve": [
+      "CVE-2026-115731"
+    ],
+    "cwe": [
+      "CWE-502"
+    ],
+    "owasp": [
+      "A08:2025"
+    ],
+    "description": "An original Python handler model of Puppet Enterprise report rich-data deserialization. Accepting arbitrary __pcore_type__ tags from a CA-signed agent report allows instantiating executable helper types instead of passive report metrics. No Puppet Server or Ruby runtime is embedded.",
+    "remediation": "Restrict report deserialization to an explicit allowlist of passive data types (such as Metric) and reject unexpected __pcore_type__ entries. Real Puppet Enterprise deployments require applying the vendor security update.",
+    "scope": "handler-model",
+    "references": [
+      {
+        "title": "Puppet Enterprise CVE-2026-115731 — report rich-data deserialization",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-115731"
+      }
+    ],
+    "tests": [
+      {
+        "name": "normal metric report",
+        "kind": "benign",
+        "input": {
+          "agent_cert": "CA-SIGNED:node01",
+          "report": [
+            {
+              "__pcore_type__": "Metric",
+              "name": "cpu",
+              "value": 42
+            }
+          ]
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "agent": "CA-SIGNED:node01",
+            "items": [
+              {
+                "type": "Metric",
+                "name": "cpu",
+                "value": 42
+              }
+            ]
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 200,
+            "agent": "CA-SIGNED:node01",
+            "items": [
+              {
+                "type": "Metric",
+                "name": "cpu",
+                "value": 42
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "rich-data payload instantiates exec task",
+        "kind": "attack",
+        "input": {
+          "agent_cert": "CA-SIGNED:node01",
+          "report": [
+            {
+              "__pcore_type__": "ExecTask",
+              "command": "marker-run"
+            }
+          ]
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "agent": "CA-SIGNED:node01",
+            "items": [
+              {
+                "type": "ExecTask",
+                "executed": "marker-run"
+              }
+            ]
+          },
+          "files": [
+            {
+              "path": "report-exec.txt",
+              "content": "marker-run\n"
+            }
+          ]
+        },
+        "fixed": {
+          "equals": {
+            "status": 400,
+            "error": "disallowed rich-data type"
+          },
+          "files": [
+            {
+              "path": "report-exec.txt",
+              "type": "absent"
+            }
+          ]
+        }
+      },
+      {
+        "name": "unsigned certificate rejected",
+        "kind": "robustness",
+        "input": {
+          "agent_cert": "UNSIGNED",
+          "report": []
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 400,
+            "error": "invalid report"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 400,
+            "error": "invalid report"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/puppet-rich-data-deserialization/vulnerable/main.py",
+    "fixed": "labs/python/puppet-rich-data-deserialization/fixed/main.py"
+  },
+  {
+    "id": "python/wordpress-upgrade-toctou",
+    "language": "python",
+    "family": "wordpress",
+    "cve": [
+      "CVE-2026-119977"
+    ],
+    "cwe": [
+      "CWE-367",
+      "CWE-434"
+    ],
+    "owasp": [
+      "A06:2025",
+      "A08:2025"
+    ],
+    "description": "An original Python handler model of WordPress Core upgrade staging TOCTOU. Extracting full-package upgrade files into a predictable web-accessible staging directory lets a concurrent unauthenticated request reach a staged file during the upgrade window. No WordPress PHP runtime is embedded.",
+    "remediation": "Stage upgrade packages outside the webroot in a randomized private directory and block HTTP access to upgrade staging paths. Real WordPress deployments require updating to patched Core releases.",
+    "scope": "handler-model",
+    "references": [
+      {
+        "title": "WordPress Core CVE-2026-119977 — upgrade staging TOCTOU",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-119977"
+      }
+    ],
+    "tests": [
+      {
+        "name": "normal non-staging request misses cleanly",
+        "kind": "benign",
+        "input": {
+          "staged_file": "wp-load.php",
+          "request_path": "/about.html"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 404,
+            "served": null,
+            "executed_staged": false
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 404,
+            "served": null,
+            "executed_staged": false
+          }
+        }
+      },
+      {
+        "name": "concurrent request hits predictable staging path",
+        "kind": "attack",
+        "input": {
+          "staged_file": "setup.php",
+          "request_path": "/wp-content/upgrade/core-staging/setup.php"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "served": "/wp-content/upgrade/core-staging/setup.php",
+            "executed_staged": true
+          },
+          "files": [
+            {
+              "path": "staged-ran.txt",
+              "content": "setup.php\n"
+            }
+          ]
+        },
+        "fixed": {
+          "equals": {
+            "status": 403,
+            "served": null,
+            "executed_staged": false
+          },
+          "files": [
+            {
+              "path": "staged-ran.txt",
+              "type": "absent"
+            }
+          ]
+        }
+      },
+      {
+        "name": "invalid path rejected",
+        "kind": "robustness",
+        "input": {
+          "staged_file": "../bad.php",
+          "request_path": "/index.php"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 400,
+            "error": "invalid upgrade request"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 400,
+            "error": "invalid upgrade request"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/wordpress-upgrade-toctou/vulnerable/main.py",
+    "fixed": "labs/python/wordpress-upgrade-toctou/fixed/main.py"
+  },
+  {
+    "id": "python/litellm-guardrail-sandbox-escape",
+    "language": "python",
+    "family": "litellm",
+    "cve": [
+      "CVE-2026-40217"
+    ],
+    "cwe": [
+      "CWE-94",
+      "CWE-693"
+    ],
+    "owasp": [
+      "A05:2025",
+      "LLM05:2025"
+    ],
+    "description": "An original Python handler model of LiteLLM custom guardrail sandbox escape. Allowing custom code execution behind a blocklist filter lets callers invoke unintended host side effects via exposed execution context. No LiteLLM server is embedded.",
+    "remediation": "Disable arbitrary custom code execution in guardrail evaluation endpoints and restrict rules to declarative data policies (such as substring, regex or length checks). Real LiteLLM deployments require updating past the patched release.",
+    "scope": "handler-model",
+    "references": [
+      {
+        "title": "BerriAI LiteLLM CVE-2026-40217 — custom guardrail sandbox escape",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-40217"
+      }
+    ],
+    "tests": [
+      {
+        "name": "declarative deny substring blocks text",
+        "kind": "benign",
+        "input": {
+          "text": "contains secret token",
+          "rule": {
+            "deny_substring": "secret"
+          }
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "blocked": true
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 200,
+            "blocked": true
+          }
+        }
+      },
+      {
+        "name": "custom code escapes guardrail sandbox",
+        "kind": "attack",
+        "input": {
+          "text": "hello",
+          "rule": {
+            "custom_code": "_emit_escape('escaped'); result = False"
+          }
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "blocked": false
+          },
+          "files": [
+            {
+              "path": "sandbox-escaped.txt",
+              "content": "escaped\n"
+            }
+          ]
+        },
+        "fixed": {
+          "equals": {
+            "status": 400,
+            "error": "custom code execution disabled"
+          },
+          "files": [
+            {
+              "path": "sandbox-escaped.txt",
+              "type": "absent"
+            }
+          ]
+        }
+      },
+      {
+        "name": "malformed payload rejected",
+        "kind": "robustness",
+        "input": "invalid",
+        "vulnerable": {
+          "equals": {
+            "status": 400,
+            "error": "invalid guardrail test"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 400,
+            "error": "invalid guardrail test"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/litellm-guardrail-sandbox-escape/vulnerable/main.py",
+    "fixed": "labs/python/litellm-guardrail-sandbox-escape/fixed/main.py"
+  },
+  {
+    "id": "python/axis-unsafe-reflection",
+    "language": "python",
+    "family": "axis",
+    "cve": [
+      "CVE-2026-90436"
+    ],
+    "cwe": [
+      "CWE-470"
+    ],
+    "owasp": [
+      "A06:2025",
+      "A08:2025"
+    ],
+    "description": "An original Python handler model of Apache Axis 1.x unsafe reflection. Dispatching client-supplied service and method names across an unrestricted class registry lets callers invoke internal helper classes instead of published SOAP/XML-RPC methods. No Java or Axis runtime is embedded.",
+    "remediation": "Dispatch SOAP/XML-RPC calls strictly through an explicit allowlist of published (service, method) pairs and disable legacy Axis endpoints where unused.",
+    "scope": "handler-model",
+    "references": [
+      {
+        "title": "Apache Axis CVE-2026-90436 — unsafe reflection in legacy SOAP/XML-RPC",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-90436"
+      }
+    ],
+    "tests": [
+      {
+        "name": "published echo service works",
+        "kind": "benign",
+        "input": {
+          "service": "PublicEchoService",
+          "method": "echo",
+          "arg": "ping"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "result": "ECHO:ping"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 200,
+            "result": "ECHO:ping"
+          }
+        }
+      },
+      {
+        "name": "reflection invokes internal runtime helper",
+        "kind": "attack",
+        "input": {
+          "service": "RuntimeHelper",
+          "method": "invoke",
+          "arg": "axis-cmd"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "result": "REFLECTED:axis-cmd"
+          },
+          "files": [
+            {
+              "path": "axis-reflected.txt",
+              "content": "axis-cmd\n"
+            }
+          ]
+        },
+        "fixed": {
+          "equals": {
+            "status": 403,
+            "error": "service method not allowed"
+          },
+          "files": [
+            {
+              "path": "axis-reflected.txt",
+              "type": "absent"
+            }
+          ]
+        }
+      },
+      {
+        "name": "malformed call rejected",
+        "kind": "robustness",
+        "input": {},
+        "vulnerable": {
+          "equals": {
+            "status": 400,
+            "error": "invalid soap call"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 400,
+            "error": "invalid soap call"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/axis-unsafe-reflection/vulnerable/main.py",
+    "fixed": "labs/python/axis-unsafe-reflection/fixed/main.py"
+  },
+  {
+    "id": "python/drupal-fail2install-reopen",
+    "language": "python",
+    "family": "drupal",
+    "cve": [
+      "CVE-2026-132165",
+      "CVE-2026-136716"
+    ],
+    "cwe": [
+      "CWE-636",
+      "CWE-288"
+    ],
+    "owasp": [
+      "A01:2025",
+      "A10:2025"
+    ],
+    "description": "An original Python handler model of Drupal Fail2Install. Treating a transient database exhaustion error as an uninstalled state reopens /core/install.php on a live site and allows unauthenticated admin creation. No Drupal PHP runtime is embedded.",
+    "remediation": "Fail closed with 503 Service Unavailable on transient database or resource errors, and never treat database errors as an uninstalled state. Real Drupal deployments require applying the security update and restricting access to /core/install.php.",
+    "scope": "handler-model",
+    "references": [
+      {
+        "title": "Drupal CVE-2026-132165 & CVE-2026-136716 — Fail2Install",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-132165"
+      }
+    ],
+    "tests": [
+      {
+        "name": "installed site blocks install script",
+        "kind": "benign",
+        "input": {
+          "path": "/core/install.php",
+          "db_state": "installed",
+          "admin_user": "alice"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 403,
+            "error": "already installed"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 403,
+            "error": "already installed"
+          }
+        }
+      },
+      {
+        "name": "transient db exhaustion reopens installer",
+        "kind": "attack",
+        "input": {
+          "path": "/core/install.php",
+          "db_state": "exhausted",
+          "admin_user": "rogue-admin"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "installed_admin": "rogue-admin"
+          },
+          "files": [
+            {
+              "path": "fail2install-admin.txt",
+              "content": "rogue-admin\n"
+            }
+          ]
+        },
+        "fixed": {
+          "equals": {
+            "status": 503,
+            "error": "database unavailable"
+          },
+          "files": [
+            {
+              "path": "fail2install-admin.txt",
+              "type": "absent"
+            }
+          ]
+        }
+      },
+      {
+        "name": "invalid db state rejected",
+        "kind": "robustness",
+        "input": {
+          "path": "/core/install.php",
+          "db_state": "unknown",
+          "admin_user": "alice"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 400,
+            "error": "invalid install request"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 400,
+            "error": "invalid install request"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/drupal-fail2install-reopen/vulnerable/main.py",
+    "fixed": "labs/python/drupal-fail2install-reopen/fixed/main.py"
+  },
+  {
+    "id": "python/acronis-backup-authz-bypass",
+    "language": "python",
+    "family": "acronis",
+    "cve": [
+      "CVE-2026-87887"
+    ],
+    "cwe": [
+      "CWE-863"
+    ],
+    "owasp": [
+      "A01:2025",
+      "API1:2023"
+    ],
+    "description": "An original Python handler model of Acronis Backup incorrect authorization. Checking only that a caller holds any valid session token without verifying the backup_admin role and tenant ownership allows low-privilege or cross-tenant callers to trigger recovery actions. No Acronis product code is embedded.",
+    "remediation": "Verify both the caller's backup_admin role and exact tenant ownership of the target backup plan before authorizing recovery operations.",
+    "scope": "handler-model",
+    "references": [
+      {
+        "title": "Acronis Backup CVE-2026-87887 — incorrect authorization (CISA KEV Dec 2026)",
+        "url": "https://www.cve.org/CVERecord?id=CVE-2026-87887"
+      }
+    ],
+    "tests": [
+      {
+        "name": "tenant backup admin restores own plan",
+        "kind": "benign",
+        "input": {
+          "token": "tok-admin-a",
+          "plan_id": "plan-1",
+          "target": "vm-01"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "restored": "plan-1",
+            "target": "vm-01"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 200,
+            "restored": "plan-1",
+            "target": "vm-01"
+          }
+        }
+      },
+      {
+        "name": "viewer triggers unauthorized restore",
+        "kind": "attack",
+        "input": {
+          "token": "tok-viewer-a",
+          "plan_id": "plan-1",
+          "target": "vm-01"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "restored": "plan-1",
+            "target": "vm-01"
+          },
+          "files": [
+            {
+              "path": "backup-restored.txt",
+              "content": "plan-1:vm-01\n"
+            }
+          ]
+        },
+        "fixed": {
+          "equals": {
+            "status": 403,
+            "error": "forbidden"
+          },
+          "files": [
+            {
+              "path": "backup-restored.txt",
+              "type": "absent"
+            }
+          ]
+        }
+      },
+      {
+        "name": "cross-tenant admin blocked on foreign plan",
+        "kind": "attack",
+        "input": {
+          "token": "tok-admin-b",
+          "plan_id": "plan-1",
+          "target": "vm-01"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 200,
+            "restored": "plan-1",
+            "target": "vm-01"
+          },
+          "files": [
+            {
+              "path": "backup-restored.txt",
+              "content": "plan-1:vm-01\n"
+            }
+          ]
+        },
+        "fixed": {
+          "equals": {
+            "status": 403,
+            "error": "forbidden"
+          },
+          "files": [
+            {
+              "path": "backup-restored.txt",
+              "type": "absent"
+            }
+          ]
+        }
+      },
+      {
+        "name": "unauthenticated token rejected",
+        "kind": "robustness",
+        "input": {
+          "token": "unknown",
+          "plan_id": "plan-1",
+          "target": "vm-01"
+        },
+        "vulnerable": {
+          "equals": {
+            "status": 401,
+            "error": "unauthenticated"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": 401,
+            "error": "unauthenticated"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/acronis-backup-authz-bypass/vulnerable/main.py",
+    "fixed": "labs/python/acronis-backup-authz-bypass/fixed/main.py"
   }
 ]

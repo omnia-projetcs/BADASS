@@ -1,10 +1,11 @@
 # Named CVE teaching models
 
-Twenty-two case pairs cover documented runtime, framework and service vulnerabilities.
+Twenty-nine case pairs cover documented runtime, framework and service vulnerabilities.
 PHP2Shell has two separate cases because its two CVEs have different lifetime boundaries,
-and the November 2026 wave adds five cases covering phpAfterShell, PHP session serializer
-mismatch, PHP-FPM FastCGI request smuggling, Java4Shell and NGINX2Root. Each case has
-benign, attack and malformed-input vectors, a vulnerable implementation and a
+and the late November / December 2026 additions cover phpAfterShell, PHP session serializer
+mismatch, PHP-FPM FastCGI request smuggling, Java4Shell, NGINX2Root (HTTP/2 and HTTP/3),
+Puppet Enterprise, WordPress Core, LiteLLM, Apache Axis, Drupal Fail2Install and Acronis Backup.
+Each case has benign, attack and malformed-input vectors, a vulnerable implementation and a
 corrected implementation.
 
 These are original reduced models. They do not embed the affected PHP, Node.js,
@@ -40,6 +41,13 @@ diagnostics.
 | PHP-FPM | CVE-2026-129289 | [FastCGI request smuggling](../labs/python/php-fpm-request-smuggling/README.md) | Leaving request-body bytes unread on a persistent connection causes the tail to execute as a second script. |
 | Java4Shell | CVE-2026-114938 | [Base64 padding overflow](../labs/c/java4shell-base64-overflow/README.md) | A vectorized fast-path Base64 decoder writes full 3-byte groups past an exact heap buffer on trailing `=` padding. |
 | NGINX2Root | CVE-2026-123007 | [HTTP/2 flow-control overflow](../labs/c/nginx-http2-flow-overflow/README.md) | An unchecked 32-bit `WINDOW_UPDATE` addition wraps to a small staging allocation before copying a larger frame. |
+| NGINX2Root | CVE-2026-121810 | [HTTP/3 QUIC draining UAF](../labs/c/nginx-http3-quic-uaf/README.md) | Draining a QUIC connection frees its context while a pending stream still reads it during upstream routing. |
+| Puppet Enterprise | CVE-2026-115731 | [Rich-data deserialization](../labs/python/puppet-rich-data-deserialization/README.md) | A CA-signed agent report instantiates an arbitrary `__pcore_type__` handler instead of passive metrics. |
+| WordPress Core | CVE-2026-119977 | [Upgrade staging TOCTOU](../labs/python/wordpress-upgrade-toctou/README.md) | A concurrent request reaches a file staged in a predictable web-accessible upgrade directory before cleanup. |
+| LiteLLM | CVE-2026-40217 | [Guardrail sandbox escape](../labs/python/litellm-guardrail-sandbox-escape/README.md) | Custom guardrail code execution escapes a blocklist filter to trigger an unauthorized host side effect. |
+| Apache Axis | CVE-2026-90436 | [Unsafe reflection](../labs/python/axis-unsafe-reflection/README.md) | Legacy SOAP/XML-RPC dispatch invokes an internal helper class instead of an allowlisted service method. |
+| Drupal Fail2Install | CVE-2026-132165, CVE-2026-136716 | [Installer reopen on DB exhaustion](../labs/python/drupal-fail2install-reopen/README.md) | Transient database exhaustion fails open and lets `/core/install.php` create an unauthorized administrator. |
+| Acronis Backup | CVE-2026-87887 | [Recovery authorization bypass](../labs/python/acronis-backup-authz-bypass/README.md) | Any authenticated session triggers recovery without checking `backup_admin` role or tenant ownership. |
 
 ## Additional model boundaries
 
@@ -114,9 +122,13 @@ also change the status of an individual package.
   affecting Java 17, 21, 25 and 27. The C fixture models the vectorized trailing-padding
   over-write boundary without embedding JVM assembly.
 - NGINX2Root: [NGINX security advisories](https://nginx.org/en/security_advisories.html)
-  document `CVE-2026-123007` (HTTP/2 flow-control window overflow) fixed in
-  NGINX 1.31.9+ and 1.30.7+. The C fixture isolates the 32-bit window wraparound
-  and staging-buffer write boundary.
+  document `CVE-2026-123007` (HTTP/2 flow-control window overflow) and `CVE-2026-121810`
+  (HTTP/3 QUIC connection-draining UAF), fixed in NGINX 1.31.9+ and 1.30.7+.
+- Puppet Enterprise, WordPress Core, LiteLLM, Apache Axis, Drupal Fail2Install & Acronis Backup:
+  `CVE-2026-115731` (Puppet rich-data deserialization), `CVE-2026-119977` (WordPress Core
+  upgrade staging TOCTOU), `CVE-2026-40217` (LiteLLM custom guardrail sandbox escape),
+  `CVE-2026-90436` (Apache Axis 1.x unsafe reflection), `CVE-2026-132165` / `CVE-2026-136716`
+  (Drupal Fail2Install) and `CVE-2026-87887` (Acronis Backup authorization bypass, CISA KEV Dec 2026).
 - Node2Shell: [Node.js October 2026 security release](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases)
   identifies CVE-2026-111497 and fixed Node.js releases 22.23.4, 24.22.1 and
   26.12.1. Node.js rates the issue **high**; severity terminology should retain

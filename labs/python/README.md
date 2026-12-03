@@ -100,3 +100,9 @@ Run commands from the repository root. Cases are independent and use synthetic f
 | [Insufficient RSA key strength](crypto-rsa-strength/README.md) | CWE-326 | A04:2025 | configuration-review |
 | [Password hash without a salt](crypto-password-salt/README.md) | CWE-759 | A04:2025 | configuration-review |
 | [RSA encryption without OAEP](crypto-rsa-encryption-padding/README.md) | CWE-780 | A04:2025 | configuration-review |
+| [Puppet Enterprise: rich-data report deserialization](puppet-rich-data-deserialization/README.md) | CWE-502 | A08:2025 | handler-model |
+| [WordPress Core: upgrade staging TOCTOU](wordpress-upgrade-toctou/README.md) | CWE-367, CWE-434 | A06:2025, A08:2025 | handler-model |
+| [LiteLLM: custom guardrail sandbox escape](litellm-guardrail-sandbox-escape/README.md) | CWE-94, CWE-693 | A05:2025, LLM05:2025 | handler-model |
+| [Apache Axis: legacy SOAP/XML-RPC unsafe reflection](axis-unsafe-reflection/README.md) | CWE-470 | A06:2025, A08:2025 | handler-model |
+| [Drupal Fail2Install: DB exhaustion installer reopen](drupal-fail2install-reopen/README.md) | CWE-636, CWE-288 | A01:2025, A10:2025 | handler-model |
+| [Acronis Backup: recovery authorization bypass](acronis-backup-authz-bypass/README.md) | CWE-863 | A01:2025, API1:2023 | handler-model |
