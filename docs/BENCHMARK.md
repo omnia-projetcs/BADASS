@@ -1,7 +1,7 @@
 # Benchmark methodology
 
-Each entry in `catalog/cases.json` describes one target weakness, a vulnerable
-source file, a corrected source file, the remediation contract, and paired test
+Each entry in `catalog/cases.json` describes a target weakness, a vulnerable
+fixture, a corrected fixture, the remediation contract, and paired test
 vectors. The same input reaches both versions. Benign inputs must retain the same
 observable behavior. Attack inputs must demonstrate the weakness in the vulnerable
 version and satisfy the corrected contract in the fixed version.
@@ -10,7 +10,10 @@ version and satisfy the corrected contract in the fixed version.
 unsupported in the vulnerable version, such as a configured password or an argument
 containing spaces. Their paired outcomes may differ. `robustness` vectors exercise
 malformed inputs and must declare the vulnerable failure explicitly when relevant.
-Every case still requires an identical benign vector and a discriminating attack.
+Each case requires an identical benign vector and a discriminating vector.
+`configuration-review` cases use a `review` vector to compare findings on paired
+synthetic inventories. The local reviewer evaluates metadata under the specified
+fixture policy. Other scopes use an `attack` vector for the discriminating check.
 
 `executable` examples perform actual operations in a temporary working directory.
 `handler-unit`, `state-machine-unit`, and `configuration-unit` examples validate an
@@ -35,6 +38,7 @@ API examples mostly test handler logic rather than authentication middleware.
 python3 tools/lab.py list --language java
 python3 tools/lab.py test --case java/xxe --strict
 python3 tools/lab.py test --language python --strict
+python3 tools/lab.py test --scope configuration-review --strict
 python3 tools/lab.py test --cwe CWE-89 --strict
 python3 tools/lab.py test --strict --output reports/regression.json
 ```

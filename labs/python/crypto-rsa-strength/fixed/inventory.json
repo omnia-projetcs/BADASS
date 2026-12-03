@@ -1,0 +1,4 @@
+{
+  "algorithm": "RSA-OAEP",
+  "modulus_bits": 3072
+}

@@ -7,7 +7,7 @@ from pathlib import Path
 import sys
 
 from lab import coverage, read_catalog, read_plan, validate
-from runner import ROOT
+from runner import CONFIGURATION_REVIEW, ROOT
 
 LABELS = {'c': 'C', 'cpp': 'C++', 'go': 'Go', 'php': 'PHP', 'rest-api': 'REST API (Python handlers)',
           'node': 'Node.js', 'python': 'Python', 'cgi': 'CGI (Python)', 'dotnet': '.NET / C#',
@@ -61,6 +61,10 @@ NAMES = {'xss': 'Cross-site scripting (XSS)', 'sql-injection': 'SQL injection', 
          'redos': 'Regular expression denial of service (ReDoS)',
          'jwt-alg-confusion': 'JWT algorithm confusion',
          'crypto-nonce-reuse': 'Cryptographic stream-cipher nonce reuse',
+         'crypto-key-lifecycle': 'Signing key used past its expiration',
+         'crypto-rsa-strength': 'Insufficient RSA key strength',
+         'crypto-password-salt': 'Password hash without a salt',
+         'crypto-rsa-encryption-padding': 'RSA encryption without OAEP',
          'weak-prng-token': 'Weak PRNG token generation',
          'mcp-tool-poisoning': 'MCP tool description poisoning',
          'markdown-image-exfiltration': 'Markdown image exfiltration',
@@ -95,6 +99,8 @@ def render():
     core = next(g for g in plan['groups'] if g['id'] == 'common-core')
     core_ids = set(core['cwe'])
     vector_count = sum(len(case['tests']) for case in cases)
+    review_cases = [case for case in cases if case['scope'] == CONFIGURATION_REVIEW]
+    network_targets = 2 * (len(cases) - len(review_cases))
     edb_cases = exploitdb_cases(cases)
     named_cases = [case for case in cases if case.get('family')]
     badges = [
@@ -112,9 +118,9 @@ def render():
              *badges, '',
              topics_line, '',
              'An executable security benchmark for validating vulnerability detection and remediation across languages,',
-             'REST APIs, CGI handlers and AI-assisted audit workflows. Each case includes deliberately vulnerable',
-             'code, a corrected counterpart, benign inputs, attack inputs and machine-readable expectations.',
-             'Functional and robustness vectors also check useful operations and malformed input.', '',
+             'REST APIs, CGI handlers and AI-assisted audit workflows. Each case pairs a weakness example with a',
+             'corrected counterpart and machine-readable expectations. Vectors exercise attack paths,',
+             'configuration reviews, useful operations and malformed input.', '',
              f'**{len(cases)} case pairs · {len(LABELS)} technology sections · {covered} distinct CWE weaknesses · 30 OWASP categories represented**', '',
              'This is a local laboratory containing intentional vulnerabilities. Use synthetic data and the isolated',
              'container workflow. No service is exposed publicly, and no real credentials or external model calls are required.', '',
@@ -142,8 +148,14 @@ def render():
              'Run all SQL injection cases with:', '', '```sh',
              "make container-test LAB_ARGS='test --cwe CWE-89 --strict --output reports/sql-injection.json'", '```', '',
              'See [SQL injection cases, drivers and test coverage](docs/SQL-INJECTION.md).', '',
+             '## Cryptographic review scenarios', '',
+             'The runner checks paired JSON inventories against the expected CWE findings. These local',
+             'configuration reviews operate on synthetic metadata.', '',
+             '```sh', 'python3 tools/lab.py test --scope configuration-review --strict', '```', '',
+             *[f"- [{title(case)}](labs/{case['id']}/README.md) ({', '.join(case['cwe'])})"
+               for case in review_cases], '',
              '## Micro-server (Docker multi-protocol network targets)', '',
-             f'All {len(LABELS)} technology stacks ({2 * len(cases)} vulnerable/fixed targets) plus non-HTTP LAN protocol listeners can be',
+             f'All {len(LABELS)} technology stacks ({network_targets} vulnerable/fixed targets) plus non-HTTP LAN protocol listeners can be',
              'served inside an unprivileged, read-only Docker container, so you can test scanners or clients from',
              'the network only.', '',
              '```sh',
@@ -156,7 +168,7 @@ def render():
              './uninstall.sh         # stop container, remove images and generated files (--purge deletes checkout)',
              '```', '',
              'Services published by default (`GET /` opens a live status dashboard of active/inactive services, stacks, and targets; `GET /status.json` and `GET /services.json` expose the machine-readable view):',
-             f'- **HTTP** `:8808` and **HTTPS (TLS)** `:8443` — all {2 * len(cases)} catalog targets (`/t/<language>/<case>/<variant>` and `/targets.json`).',
+             f'- **HTTP** `:8808` and **HTTPS (TLS)** `:8443` — {network_targets} network targets (`/t/<language>/<case>/<variant>` and `/targets.json`).',
              '- **FTP** `:2121` (data `:2122`) — anonymous / default password login (`CWE-798`), path traversal via `RETR` (`CWE-22`).',
              '- **Telnet / CLI** `:2323` — default password (`CWE-798`), command injection (`CWE-78`), `@file` expansion (`CWE-73`), error disclosure (`CWE-209`).',
              '- **SMTP** `:2525` — `VRFY` enumeration, header/log injection (`CWE-113`/`CWE-117`), unverified reset recipients (`CWE-640`).',
@@ -322,7 +334,7 @@ def render():
               '## Add a case or update the catalog', '',
               '1. Add a focused source pair under `labs/<technology>/<case>/{vulnerable,fixed}/`.',
               '2. Add an entry to `catalog/cases.json` with its CWE, OWASP mappings, scope, remediation and test vectors.',
-              '3. Include at least one benign vector and one attack vector with different vulnerable/fixed outcomes.',
+              '3. Include a benign vector and a vector that distinguishes the variants (`attack` or `review` for configuration reviews).',
               '4. Run catalog validation, the affected regression, tooling tests and `python3 tools/render_docs.py`.',
               '5. Keep limitations explicit; do not label unimplemented weaknesses as covered.', '',
               'To refresh the CWE snapshot, download an official XML ZIP from [MITRE](https://cwe.mitre.org/data/downloads.html),',
@@ -353,19 +365,27 @@ def render():
             if c.get('dependency'):
                 # Dependency cases have hand-written setup and SCA instructions.
                 continue
+            configuration_review = c['scope'] == CONFIGURATION_REVIEW
+            artifact = 'inventory' if configuration_review else 'source'
+            vector_notes = [
+                'The reviewer checks synthetic configuration metadata against the expected CWE finding.',
+                'An empty finding list means that the inventory meets the control under review.',
+            ] if configuration_review else [
+                'The runner also checks every declared file effect. `functional` vectors can specify a useful',
+                'operation that the vulnerable implementation did not support correctly; `robustness` vectors',
+                'exercise malformed inputs. `benign` vectors require identical expectations.',
+            ]
             detail=[f'# {title(c)}', '', c['description'], '',
                     '| Attribute | Value |', '|---|---|',
                     f"| Technology | {LABELS[language]} |", f"| CWE | {', '.join(c['cwe'])} |",
                     *([f"| CVE | {', '.join(c['cve'])} |"] if c.get('cve') else []),
                     f"| OWASP | {', '.join(c['owasp'])} |", f"| Test scope | `{c['scope']}` |", '',
-                    f"[Vulnerable source]({c['vulnerable'].split(c['id'] + '/')[1]}) · [Corrected source]({c['fixed'].split(c['id'] + '/')[1]})", '',
+                    f"[Vulnerable {artifact}]({c['vulnerable'].split(c['id'] + '/')[1]}) · [Corrected {artifact}]({c['fixed'].split(c['id'] + '/')[1]})", '',
                     '## Correction', '', c['remediation'], '', '## Regression', '', '```sh',
                     f"python3 tools/lab.py test --case {c['id']} --strict", '```', '',
                     'Run from the repository root. Exact inputs and expected outputs are in',
                     '[the catalog](../../../catalog/cases.json). Both variants are tested.', '',
-                    'The runner also checks every declared file effect. `functional` vectors can specify a useful',
-                    'operation that the vulnerable implementation did not support correctly; `robustness` vectors',
-                    'exercise malformed inputs. `benign` vectors require identical expectations.', '',
+                    *vector_notes, '',
                     '| Vector | Type | Vulnerable expectation | Fixed expectation |', '|---|---|---|---|']
             if c.get('oracle'):
                 detail[detail.index('| Vector | Type | Vulnerable expectation | Fixed expectation |'):detail.index('| Vector | Type | Vulnerable expectation | Fixed expectation |')] = [
@@ -373,13 +393,15 @@ def render():
             for t in c['tests']:
                 detail.append('| ' + ' | '.join(table_cell(x) for x in [t['name'],t['kind'],json.dumps(t['vulnerable'],ensure_ascii=False),json.dumps(t['fixed'],ensure_ascii=False)])+' |')
             if c.get('references'):
-                detail += ['', '## Inspiration and provenance', '',
-                           'Original benchmark implementation inspired by the documented weakness;',
-                           'no third-party exploit source is copied or executed.', '']
+                detail += ['', '## Inspiration and provenance', '']
+                if not configuration_review:
+                    detail += ['Original benchmark implementation inspired by the documented weakness;',
+                               'no third-party exploit source is copied or executed.', '']
                 detail += [f"- [{ref['title']}]({ref['url']})" for ref in c['references']]
-            detail+=['','This example demonstrates the declared weakness within the documented fixture assumptions.',
-                     'It is not a production application or a proof that every related attack is prevented.', '',
-                     '[Technology index](../README.md) · [Benchmark methodology](../../../docs/BENCHMARK.md)', '']
+            if not configuration_review:
+                detail += ['', 'This example demonstrates the declared weakness within the documented fixture assumptions.',
+                           'It is not a production application or a proof that every related attack is prevented.']
+            detail += ['', '[Technology index](../README.md) · [Benchmark methodology](../../../docs/BENCHMARK.md)', '']
             outputs[f"labs/{c['id']}/README.md"]='\n'.join(detail)
         outputs[f'labs/{language}/README.md']='\n'.join(body)+'\n'
     lines=['# Complete CWE coverage matrix', '',

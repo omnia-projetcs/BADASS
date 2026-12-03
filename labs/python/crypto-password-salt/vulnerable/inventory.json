@@ -1,0 +1,4 @@
+{
+  "derivation_function": "PBKDF2-HMAC-SHA256",
+  "salt_bytes": 0
+}

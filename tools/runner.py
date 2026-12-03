@@ -12,6 +12,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
+CONFIGURATION_REVIEW = "configuration-review"
 RUNTIMES = {
     "c": ["cc"], "cpp": ["c++"], "go": ["go"], "php": ["php"],
     "node": ["node"], "typescript": ["tsc", "node"], "java": ["javac", "java"],
@@ -41,6 +42,8 @@ def process(command, cwd, timeout=30, env_overrides=None):
 
 def prepare(case, variant, build):
     source = ROOT / case[variant]
+    if case.get("scope") == CONFIGURATION_REVIEW:
+        return [sys.executable, str(ROOT / "tools/crypto_review.py"), case["id"], str(source)]
     lang = case["language"]
     output = build / "fixture"
     commands = []

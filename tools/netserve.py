@@ -27,7 +27,7 @@ from urllib.parse import parse_qs, urlencode, urlsplit
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lab import read_catalog, validate  # noqa: E402
-from runner import ROOT, RUNTIMES, prepare, process  # noqa: E402
+from runner import CONFIGURATION_REVIEW, ROOT, RUNTIMES, prepare, process  # noqa: E402
 
 STRUCTURED = {"python", "cgi", "rest-api", "ai"}
 CRASH_MARKERS = ("AddressSanitizer", "UndefinedBehaviorSanitizer", "runtime error:",
@@ -749,7 +749,8 @@ def observability(gateway, log=print):
 def select(args):
     cases = read_catalog()
     validate(cases)
-    cases = [c for c in cases if (not args.language or c["language"] in args.language)
+    cases = [c for c in cases if c["scope"] != CONFIGURATION_REVIEW
+             and (not args.language or c["language"] in args.language)
              and (not args.cwe or args.cwe in c["cwe"]) and (not args.case or c["id"] == args.case)]
     if not cases:
         raise SystemExit("No matching cases")

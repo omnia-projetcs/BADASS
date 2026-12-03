@@ -9,7 +9,7 @@ import re
 import sys
 from urllib.parse import urlsplit
 
-from runner import ROOT, RUNTIMES, run_cases, valid_file_observation
+from runner import CONFIGURATION_REVIEW, ROOT, RUNTIMES, run_cases, valid_file_observation
 from technology_coverage import build_matrix, validate_plan
 
 
@@ -36,17 +36,24 @@ def validate(cases):
         assert case["cwe"] and set(case["cwe"]) <= cwes, case["id"] + ": unknown CWE"
         assert set(case["owasp"]) <= categories, case["id"] + ": unknown OWASP category"
         assert case["description"] and case["remediation"] and case["scope"]
+        configuration_review = case["scope"] == CONFIGURATION_REVIEW
+        if configuration_review:
+            assert case["language"] == "python" and not case.get("oracle"), case["id"]
         if case.get("oracle"):
             assert case["language"] in {"python", "cgi", "rest-api", "ai"}
             assert re.fullmatch(r"[a-z][a-z0-9_]*", case["oracle"])
         for variant in ("vulnerable", "fixed"):
             path = (ROOT / case[variant]).resolve()
             assert path.is_relative_to(ROOT / "labs") and path.is_file(), str(path)
+            if configuration_review:
+                assert path.suffix == ".json", str(path)
         assert case["vulnerable"] != case["fixed"]
         assert any(t["kind"] == "benign" for t in case["tests"]), case["id"]
-        assert any(t["kind"] == "attack" and t["fixed"] != t["vulnerable"] for t in case["tests"]), case["id"]
+        distinguishing_kind = "review" if configuration_review else "attack"
+        assert any(t["kind"] == distinguishing_kind and t["fixed"] != t["vulnerable"]
+                   for t in case["tests"]), case["id"]
         for t in case["tests"]:
-            assert t["kind"] in {"benign", "attack", "functional", "robustness"}
+            assert t["kind"] in {"benign", distinguishing_kind, "functional", "robustness"}, case["id"]
             assert isinstance(t.get("context", {}), dict), case["id"] + ": invalid context"
             assert "context" not in t or case.get("oracle"), case["id"] + ": context requires an oracle"
             assert isinstance(t.get("env", {}), dict)
@@ -266,6 +273,7 @@ def main():
     parser.add_argument("--language", choices=sorted(RUNTIMES))
     parser.add_argument("--case")
     parser.add_argument("--cwe", help="Select cases for a weakness, for example CWE-89")
+    parser.add_argument("--scope", help="Select cases with a given test scope")
     parser.add_argument("--strict", action="store_true", help="Fail when a runtime is missing")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--findings", type=Path)
@@ -275,7 +283,8 @@ def main():
     cases = read_catalog()
     validate(cases)
     cases = [c for c in cases if (not args.language or c["language"] == args.language)
-             and (not args.case or c["id"] == args.case) and (not args.cwe or args.cwe in c["cwe"])]
+             and (not args.case or c["id"] == args.case) and (not args.cwe or args.cwe in c["cwe"])
+             and (not args.scope or c["scope"] == args.scope)]
     if not cases:
         parser.error("No matching cases")
     failed = False

@@ -45393,5 +45393,299 @@
     ],
     "vulnerable": "labs/c/nginx-http2-flow-overflow/vulnerable/main.c",
     "fixed": "labs/c/nginx-http2-flow-overflow/fixed/main.c"
+  },
+  {
+    "id": "python/crypto-key-lifecycle",
+    "language": "python",
+    "cwe": [
+      "CWE-324"
+    ],
+    "owasp": [
+      "A04:2025"
+    ],
+    "description": "A signing event uses a key at or after its signing cutoff. The inventory treats the cutoff as the first instant when new signatures are disallowed.",
+    "remediation": "Check the cutoff before signing. Rotate to an active key and keep retired public keys available for verifying historical signatures according to policy.",
+    "scope": "configuration-review",
+    "references": [
+      {
+        "title": "MITRE CWE-324 — Use of a Key Past its Expiration Date",
+        "url": "https://cwe.mitre.org/data/definitions/324.html"
+      }
+    ],
+    "tests": [
+      {
+        "name": "describe inventory fields",
+        "kind": "benign",
+        "input": "describe",
+        "vulnerable": {
+          "equals": {
+            "fields": [
+              "operation",
+              "signed_at",
+              "signing_cutoff"
+            ]
+          }
+        },
+        "fixed": {
+          "equals": {
+            "fields": [
+              "operation",
+              "signed_at",
+              "signing_cutoff"
+            ]
+          }
+        }
+      },
+      {
+        "name": "review signing cutoff",
+        "kind": "review",
+        "input": "review",
+        "vulnerable": {
+          "equals": [
+            "CWE-324"
+          ]
+        },
+        "fixed": {
+          "equals": []
+        }
+      },
+      {
+        "name": "reject unsupported request",
+        "kind": "robustness",
+        "input": null,
+        "vulnerable": {
+          "equals": {
+            "error": "unsupported-review-request"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "error": "unsupported-review-request"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/crypto-key-lifecycle/vulnerable/inventory.json",
+    "fixed": "labs/python/crypto-key-lifecycle/fixed/inventory.json"
+  },
+  {
+    "id": "python/crypto-rsa-strength",
+    "language": "python",
+    "cwe": [
+      "CWE-326"
+    ],
+    "owasp": [
+      "A04:2025"
+    ],
+    "description": "An RSA-OAEP record for wrapping new data keys uses a modulus below this fixture's policy minimum of 3072 bits.",
+    "remediation": "Use a wrapping key that meets the required strength for new data. Rewrap retained data keys under an approved key before retiring the old wrapping key.",
+    "scope": "configuration-review",
+    "references": [
+      {
+        "title": "MITRE CWE-326 — Inadequate Encryption Strength",
+        "url": "https://cwe.mitre.org/data/definitions/326.html"
+      }
+    ],
+    "tests": [
+      {
+        "name": "describe inventory fields",
+        "kind": "benign",
+        "input": "describe",
+        "vulnerable": {
+          "equals": {
+            "fields": [
+              "algorithm",
+              "modulus_bits"
+            ]
+          }
+        },
+        "fixed": {
+          "equals": {
+            "fields": [
+              "algorithm",
+              "modulus_bits"
+            ]
+          }
+        }
+      },
+      {
+        "name": "review wrapping key size",
+        "kind": "review",
+        "input": "review",
+        "vulnerable": {
+          "equals": [
+            "CWE-326"
+          ]
+        },
+        "fixed": {
+          "equals": []
+        }
+      },
+      {
+        "name": "reject unsupported request",
+        "kind": "robustness",
+        "input": null,
+        "vulnerable": {
+          "equals": {
+            "error": "unsupported-review-request"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "error": "unsupported-review-request"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/crypto-rsa-strength/vulnerable/inventory.json",
+    "fixed": "labs/python/crypto-rsa-strength/fixed/inventory.json"
+  },
+  {
+    "id": "python/crypto-password-salt",
+    "language": "python",
+    "cwe": [
+      "CWE-759"
+    ],
+    "owasp": [
+      "A04:2025"
+    ],
+    "description": "A password verifier records a zero-byte salt. Both inventories describe the same password derivation function and assume an approved work factor.",
+    "remediation": "Generate a fresh, cryptographically random salt for each password record and store it with the verifier. Rehash legacy records on successful login or password reset.",
+    "scope": "configuration-review",
+    "references": [
+      {
+        "title": "MITRE CWE-759 — Use of a One-Way Hash without a Salt",
+        "url": "https://cwe.mitre.org/data/definitions/759.html"
+      }
+    ],
+    "tests": [
+      {
+        "name": "describe inventory fields",
+        "kind": "benign",
+        "input": "describe",
+        "vulnerable": {
+          "equals": {
+            "fields": [
+              "derivation_function",
+              "salt_bytes"
+            ]
+          }
+        },
+        "fixed": {
+          "equals": {
+            "fields": [
+              "derivation_function",
+              "salt_bytes"
+            ]
+          }
+        }
+      },
+      {
+        "name": "review password salt",
+        "kind": "review",
+        "input": "review",
+        "vulnerable": {
+          "equals": [
+            "CWE-759"
+          ]
+        },
+        "fixed": {
+          "equals": []
+        }
+      },
+      {
+        "name": "reject unsupported request",
+        "kind": "robustness",
+        "input": null,
+        "vulnerable": {
+          "equals": {
+            "error": "unsupported-review-request"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "error": "unsupported-review-request"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/crypto-password-salt/vulnerable/inventory.json",
+    "fixed": "labs/python/crypto-password-salt/fixed/inventory.json"
+  },
+  {
+    "id": "python/crypto-rsa-encryption-padding",
+    "language": "python",
+    "cwe": [
+      "CWE-780"
+    ],
+    "owasp": [
+      "A04:2025"
+    ],
+    "description": "An inventory record for new RSA encryption operations selects PKCS#1 v1.5 encryption padding. Both variants have the same modulus size.",
+    "remediation": "Configure a vetted cryptographic library to use RSA-OAEP for new ciphertext. Plan migration of retained ciphertext and disable legacy padding fallback in the new encryption flow.",
+    "scope": "configuration-review",
+    "references": [
+      {
+        "title": "MITRE CWE-780 — Use of RSA Algorithm without OAEP",
+        "url": "https://cwe.mitre.org/data/definitions/780.html"
+      }
+    ],
+    "tests": [
+      {
+        "name": "describe inventory fields",
+        "kind": "benign",
+        "input": "describe",
+        "vulnerable": {
+          "equals": {
+            "fields": [
+              "algorithm",
+              "modulus_bits",
+              "operation",
+              "padding"
+            ]
+          }
+        },
+        "fixed": {
+          "equals": {
+            "fields": [
+              "algorithm",
+              "modulus_bits",
+              "operation",
+              "padding"
+            ]
+          }
+        }
+      },
+      {
+        "name": "review RSA encryption padding",
+        "kind": "review",
+        "input": "review",
+        "vulnerable": {
+          "equals": [
+            "CWE-780"
+          ]
+        },
+        "fixed": {
+          "equals": []
+        }
+      },
+      {
+        "name": "reject unsupported request",
+        "kind": "robustness",
+        "input": null,
+        "vulnerable": {
+          "equals": {
+            "error": "unsupported-review-request"
+          }
+        },
+        "fixed": {
+          "equals": {
+            "error": "unsupported-review-request"
+          }
+        }
+      }
+    ],
+    "vulnerable": "labs/python/crypto-rsa-encryption-padding/vulnerable/inventory.json",
+    "fixed": "labs/python/crypto-rsa-encryption-padding/fixed/inventory.json"
   }
 ]

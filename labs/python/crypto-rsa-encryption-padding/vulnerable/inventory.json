@@ -1,0 +1,6 @@
+{
+  "algorithm": "RSA",
+  "operation": "encrypt",
+  "modulus_bits": 3072,
+  "padding": "PKCS#1 v1.5"
+}

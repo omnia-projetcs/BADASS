@@ -96,3 +96,7 @@ Run commands from the repository root. Cases are independent and use synthetic f
 | [phpAfterShell: non-atomic session overwrite](phpaftershell-session-overwrite/README.md) | CWE-367, CWE-502 | A06:2025, A08:2025 | handler-model |
 | [PHP: upload-progress session serializer mismatch](php-session-serializer-mismatch/README.md) | CWE-436, CWE-502 | A06:2025, A08:2025 | handler-model |
 | [PHP-FPM: persistent FastCGI request smuggling](php-fpm-request-smuggling/README.md) | CWE-444 | A06:2025, A10:2025 | handler-model |
+| [Signing key used past its expiration](crypto-key-lifecycle/README.md) | CWE-324 | A04:2025 | configuration-review |
+| [Insufficient RSA key strength](crypto-rsa-strength/README.md) | CWE-326 | A04:2025 | configuration-review |
+| [Password hash without a salt](crypto-password-salt/README.md) | CWE-759 | A04:2025 | configuration-review |
+| [RSA encryption without OAEP](crypto-rsa-encryption-padding/README.md) | CWE-780 | A04:2025 | configuration-review |

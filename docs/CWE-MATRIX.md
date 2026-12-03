@@ -2,7 +2,7 @@
 
 Source: MITRE CWE **4.20**. All **1450** entries from the imported snapshot are included.
 
-**102 implemented weaknesses**, **867 gaps**, **481 category/view entries**.
+**106 implemented weaknesses**, **863 gaps**, **481 category/view entries**.
 
 `implemented` means source pairs and vectors exist, not that a scanner detected them or a runtime was available.
 Test results are tracked separately. `gap` is an unimplemented weakness. `taxonomy-only` is a category or view.
@@ -335,9 +335,9 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-321 | Use of Hard-coded Cryptographic Key | weakness | Draft | implemented | [python/jwt-default-key](../labs/python/jwt-default-key/README.md) |
 | CWE-322 | Key Exchange without Entity Authentication | weakness | Draft | gap |  |
 | CWE-323 | Reusing a Nonce, Key Pair in Encryption | weakness | Incomplete | implemented | [python/crypto-nonce-reuse](../labs/python/crypto-nonce-reuse/README.md) |
-| CWE-324 | Use of a Key Past its Expiration Date | weakness | Draft | gap |  |
+| CWE-324 | Use of a Key Past its Expiration Date | weakness | Draft | implemented | [python/crypto-key-lifecycle](../labs/python/crypto-key-lifecycle/README.md) |
 | CWE-325 | Missing Cryptographic Step | weakness | Draft | gap |  |
-| CWE-326 | Inadequate Encryption Strength | weakness | Draft | gap |  |
+| CWE-326 | Inadequate Encryption Strength | weakness | Draft | implemented | [python/crypto-rsa-strength](../labs/python/crypto-rsa-strength/README.md) |
 | CWE-327 | Use of a Broken or Risky Cryptographic Algorithm | weakness | Draft | implemented | [python/crypto-nonce-reuse](../labs/python/crypto-nonce-reuse/README.md) |
 | CWE-328 | Use of Weak Hash | weakness | Draft | gap |  |
 | CWE-329 | Generation of Predictable IV with CBC Mode | weakness | Draft | implemented | [python/crypto-nonce-reuse](../labs/python/crypto-nonce-reuse/README.md) |
@@ -770,7 +770,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-756 | Missing Custom Error Page | weakness | Incomplete | gap |  |
 | CWE-757 | Selection of Less-Secure Algorithm During Negotiation ('Algorithm Downgrade') | weakness | Incomplete | gap |  |
 | CWE-758 | Reliance on Undefined, Unspecified, or Implementation-Defined Behavior | weakness | Incomplete | gap |  |
-| CWE-759 | Use of a One-Way Hash without a Salt | weakness | Incomplete | gap |  |
+| CWE-759 | Use of a One-Way Hash without a Salt | weakness | Incomplete | implemented | [python/crypto-password-salt](../labs/python/crypto-password-salt/README.md) |
 | CWE-760 | Use of a One-Way Hash with a Predictable Salt | weakness | Incomplete | gap |  |
 | CWE-761 | Free of Pointer not at Start of Buffer | weakness | Incomplete | gap |  |
 | CWE-762 | Mismatched Memory Management Routines | weakness | Incomplete | gap |  |
@@ -791,7 +791,7 @@ Deprecated entries remain visible with their MITRE status. No coverage is inheri
 | CWE-777 | Regular Expression without Anchors | weakness | Incomplete | gap |  |
 | CWE-778 | Insufficient Logging | weakness | Draft | implemented | [python/missing-audit](../labs/python/missing-audit/README.md) |
 | CWE-779 | Logging of Excessive Data | weakness | Draft | gap |  |
-| CWE-780 | Use of RSA Algorithm without OAEP | weakness | Incomplete | gap |  |
+| CWE-780 | Use of RSA Algorithm without OAEP | weakness | Incomplete | implemented | [python/crypto-rsa-encryption-padding](../labs/python/crypto-rsa-encryption-padding/README.md) |
 | CWE-781 | Improper Address Validation in IOCTL with METHOD_NEITHER I/O Control Code | weakness | Draft | gap |  |
 | CWE-782 | Exposed IOCTL with Insufficient Access Control | weakness | Draft | gap |  |
 | CWE-783 | Operator Precedence Logic Error | weakness | Draft | gap |  |
