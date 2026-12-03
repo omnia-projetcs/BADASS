@@ -31,8 +31,8 @@ container workflow. No service is exposed publicly, and no real credentials or e
 | Vulnerable and corrected variants | 808 |
 | Distinct CWE weaknesses | 106 |
 | Technology sections | 14 |
-| Regression vectors | 2034 |
-| Declared variant/vector checks | 4068 |
+| Regression vectors | 2042 |
+| Declared variant/vector checks | 4084 |
 
 Each vector has expectations for both variants. These are catalog counts, not passed-test totals;
 execution evidence is recorded separately in regression reports.
@@ -69,8 +69,11 @@ See [SQL injection cases, drivers and test coverage](docs/SQL-INJECTION.md).
 
 ## Cryptographic review scenarios
 
-The runner checks paired JSON inventories against the expected CWE findings. These local
-configuration reviews operate on synthetic metadata.
+The runner checks CWE findings, executes a compliant control in both variants, and tests
+whether each inventory is allowed to perform its operation. The fixtures verify Ed25519
+signatures, RSA-OAEP wrap and unwrap, and salted PBKDF2 password verification.
+
+The signature and RSA cases require OpenSSL 3 or newer on the host. The benchmark image includes OpenSSL.
 
 ```sh
 python3 tools/lab.py test --scope configuration-review --strict
@@ -257,7 +260,7 @@ Regenerate them with `python3 tools/render_docs.py` and check freshness with `--
 | [PHP](labs/php/README.md) | 22 | 22 | 67 | 134 | 16/16 | 16/16 |
 | [REST API (Python handlers)](labs/rest-api/README.md) | 42 | 35 | 238 | 476 | 16/16 | 16/16 |
 | [Node.js](labs/node/README.md) | 27 | 26 | 151 | 302 | 16/16 | 16/16 |
-| [Python](labs/python/README.md) | 90 | 69 | 714 | 1428 | 16/16 | 16/16 |
+| [Python](labs/python/README.md) | 90 | 69 | 722 | 1444 | 16/16 | 16/16 |
 | [CGI (Python)](labs/cgi/README.md) | 17 | 19 | 60 | 120 | 16/16 | 16/16 |
 | [.NET / C#](labs/dotnet/README.md) | 20 | 20 | 66 | 132 | 16/16 | 16/16 |
 | [TypeScript](labs/typescript/README.md) | 19 | 19 | 70 | 140 | 16/16 | 16/16 |

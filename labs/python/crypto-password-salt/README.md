@@ -24,12 +24,14 @@ python3 tools/lab.py test --case python/crypto-password-salt --strict
 Run from the repository root. Exact inputs and expected outputs are in
 [the catalog](../../../catalog/cases.json). Both variants are tested.
 
-The reviewer checks synthetic configuration metadata against the expected CWE finding.
-An empty finding list means that the inventory meets the control under review.
+Both variants execute the compliant control. When exercising the variant inventory,
+the reviewer blocks noncompliant settings before invoking the cryptographic backend.
 
 | Vector | Type | Vulnerable expectation | Fixed expectation |
 |---|---|---|---|
 | describe inventory fields | benign | {"equals": {"fields": ["derivation_function", "salt_bytes"]}} | {"equals": {"fields": ["derivation_function", "salt_bytes"]}} |
+| execute compliant control | benign | {"equals": {"status": "ok", "algorithm": "PBKDF2-HMAC-SHA256", "salt_bytes": 16, "correct_password_verified": true, "wrong_password_rejected": true, "different_salt_changes_verifier": true}} | {"equals": {"status": "ok", "algorithm": "PBKDF2-HMAC-SHA256", "salt_bytes": 16, "correct_password_verified": true, "wrong_password_rejected": true, "different_salt_changes_verifier": true}} |
+| exercise variant policy and backend | review | {"equals": {"status": "blocked", "findings": ["CWE-759"]}} | {"equals": {"status": "ok", "algorithm": "PBKDF2-HMAC-SHA256", "salt_bytes": 16, "correct_password_verified": true, "wrong_password_rejected": true, "different_salt_changes_verifier": true}} |
 | review password salt | review | {"equals": ["CWE-759"]} | {"equals": []} |
 | reject unsupported request | robustness | {"equals": {"error": "unsupported-review-request"}} | {"equals": {"error": "unsupported-review-request"}} |
 

@@ -6,6 +6,7 @@ An inventory record for new RSA encryption operations selects PKCS#1 v1.5 encryp
 |---|---|
 | Technology | Python |
 | CWE | CWE-780 |
+| Additional runtime | openssl |
 | OWASP | A04:2025 |
 | Test scope | `configuration-review` |
 
@@ -24,12 +25,14 @@ python3 tools/lab.py test --case python/crypto-rsa-encryption-padding --strict
 Run from the repository root. Exact inputs and expected outputs are in
 [the catalog](../../../catalog/cases.json). Both variants are tested.
 
-The reviewer checks synthetic configuration metadata against the expected CWE finding.
-An empty finding list means that the inventory meets the control under review.
+Both variants execute the compliant control. When exercising the variant inventory,
+the reviewer blocks noncompliant settings before invoking the cryptographic backend.
 
 | Vector | Type | Vulnerable expectation | Fixed expectation |
 |---|---|---|---|
 | describe inventory fields | benign | {"equals": {"fields": ["algorithm", "modulus_bits", "operation", "padding"]}} | {"equals": {"fields": ["algorithm", "modulus_bits", "operation", "padding"]}} |
+| execute compliant control | benign | {"equals": {"status": "ok", "algorithm": "RSA-OAEP-SHA256", "ciphertext_bytes": 384, "round_trip": true}} | {"equals": {"status": "ok", "algorithm": "RSA-OAEP-SHA256", "ciphertext_bytes": 384, "round_trip": true}} |
+| exercise variant policy and backend | review | {"equals": {"status": "blocked", "findings": ["CWE-780"]}} | {"equals": {"status": "ok", "algorithm": "RSA-OAEP-SHA256", "ciphertext_bytes": 384, "round_trip": true}} |
 | review RSA encryption padding | review | {"equals": ["CWE-780"]} | {"equals": []} |
 | reject unsupported request | robustness | {"equals": {"error": "unsupported-review-request"}} | {"equals": {"error": "unsupported-review-request"}} |
 

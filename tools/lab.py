@@ -32,6 +32,11 @@ def validate(cases):
         assert case["id"] not in seen, "Duplicate case: " + case["id"]
         seen.add(case["id"])
         assert case["language"] in RUNTIMES
+        requirements = case.get("requires", [])
+        assert isinstance(requirements, list) and all(
+            isinstance(tool, str) and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.+-]*", tool)
+            for tool in requirements
+        ), case["id"] + ": invalid runtime requirements"
         assert case.get("database") in {None, "sqlite"}, case["id"] + ": unsupported database"
         assert case["cwe"] and set(case["cwe"]) <= cwes, case["id"] + ": unknown CWE"
         assert set(case["owasp"]) <= categories, case["id"] + ": unknown OWASP category"

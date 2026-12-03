@@ -149,8 +149,10 @@ def render():
              "make container-test LAB_ARGS='test --cwe CWE-89 --strict --output reports/sql-injection.json'", '```', '',
              'See [SQL injection cases, drivers and test coverage](docs/SQL-INJECTION.md).', '',
              '## Cryptographic review scenarios', '',
-             'The runner checks paired JSON inventories against the expected CWE findings. These local',
-             'configuration reviews operate on synthetic metadata.', '',
+             'The runner checks CWE findings, executes a compliant control in both variants, and tests',
+             'whether each inventory is allowed to perform its operation. The fixtures verify Ed25519',
+             'signatures, RSA-OAEP wrap and unwrap, and salted PBKDF2 password verification.', '',
+             'The signature and RSA cases require OpenSSL 3 or newer on the host. The benchmark image includes OpenSSL.', '',
              '```sh', 'python3 tools/lab.py test --scope configuration-review --strict', '```', '',
              *[f"- [{title(case)}](labs/{case['id']}/README.md) ({', '.join(case['cwe'])})"
                for case in review_cases], '',
@@ -368,8 +370,8 @@ def render():
             configuration_review = c['scope'] == CONFIGURATION_REVIEW
             artifact = 'inventory' if configuration_review else 'source'
             vector_notes = [
-                'The reviewer checks synthetic configuration metadata against the expected CWE finding.',
-                'An empty finding list means that the inventory meets the control under review.',
+                'Both variants execute the compliant control. When exercising the variant inventory,',
+                'the reviewer blocks noncompliant settings before invoking the cryptographic backend.',
             ] if configuration_review else [
                 'The runner also checks every declared file effect. `functional` vectors can specify a useful',
                 'operation that the vulnerable implementation did not support correctly; `robustness` vectors',
@@ -379,6 +381,7 @@ def render():
                     '| Attribute | Value |', '|---|---|',
                     f"| Technology | {LABELS[language]} |", f"| CWE | {', '.join(c['cwe'])} |",
                     *([f"| CVE | {', '.join(c['cve'])} |"] if c.get('cve') else []),
+                    *([f"| Additional runtime | {', '.join(c['requires'])} |"] if c.get('requires') else []),
                     f"| OWASP | {', '.join(c['owasp'])} |", f"| Test scope | `{c['scope']}` |", '',
                     f"[Vulnerable {artifact}]({c['vulnerable'].split(c['id'] + '/')[1]}) · [Corrected {artifact}]({c['fixed'].split(c['id'] + '/')[1]})", '',
                     '## Correction', '', c['remediation'], '', '## Regression', '', '```sh',

@@ -199,7 +199,8 @@ def run_cases(cases, strict=False):
     (ROOT / ".build").mkdir(exist_ok=True)
     for case in cases:
         start = time.monotonic()
-        missing = [x for x in RUNTIMES[case["language"]] if not shutil.which(x)]
+        requirements = [*RUNTIMES[case["language"]], *case.get("requires", [])]
+        missing = [executable for executable in requirements if not shutil.which(executable)]
         if missing:
             records.append({"id": case["id"], "status": "skip", "reason": "Missing: " + ", ".join(missing)})
             print("SKIP", case["id"], records[-1]["reason"])

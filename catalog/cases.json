@@ -45397,6 +45397,9 @@
   {
     "id": "python/crypto-key-lifecycle",
     "language": "python",
+    "requires": [
+      "openssl"
+    ],
     "cwe": [
       "CWE-324"
     ],
@@ -45437,6 +45440,48 @@
         }
       },
       {
+        "name": "execute compliant control",
+        "kind": "benign",
+        "input": "exercise-control",
+        "vulnerable": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "Ed25519",
+            "signature_valid": true,
+            "modified_message_rejected": true
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "Ed25519",
+            "signature_valid": true,
+            "modified_message_rejected": true
+          }
+        }
+      },
+      {
+        "name": "exercise variant policy and backend",
+        "kind": "review",
+        "input": "exercise",
+        "vulnerable": {
+          "equals": {
+            "status": "blocked",
+            "findings": [
+              "CWE-324"
+            ]
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "Ed25519",
+            "signature_valid": true,
+            "modified_message_rejected": true
+          }
+        }
+      },
+      {
         "name": "review signing cutoff",
         "kind": "review",
         "input": "review",
@@ -45471,6 +45516,9 @@
   {
     "id": "python/crypto-rsa-strength",
     "language": "python",
+    "requires": [
+      "openssl"
+    ],
     "cwe": [
       "CWE-326"
     ],
@@ -45505,6 +45553,48 @@
               "algorithm",
               "modulus_bits"
             ]
+          }
+        }
+      },
+      {
+        "name": "execute compliant control",
+        "kind": "benign",
+        "input": "exercise-control",
+        "vulnerable": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "RSA-OAEP-SHA256",
+            "ciphertext_bytes": 384,
+            "round_trip": true
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "RSA-OAEP-SHA256",
+            "ciphertext_bytes": 384,
+            "round_trip": true
+          }
+        }
+      },
+      {
+        "name": "exercise variant policy and backend",
+        "kind": "review",
+        "input": "exercise",
+        "vulnerable": {
+          "equals": {
+            "status": "blocked",
+            "findings": [
+              "CWE-326"
+            ]
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "RSA-OAEP-SHA256",
+            "ciphertext_bytes": 384,
+            "round_trip": true
           }
         }
       },
@@ -45581,6 +45671,54 @@
         }
       },
       {
+        "name": "execute compliant control",
+        "kind": "benign",
+        "input": "exercise-control",
+        "vulnerable": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "PBKDF2-HMAC-SHA256",
+            "salt_bytes": 16,
+            "correct_password_verified": true,
+            "wrong_password_rejected": true,
+            "different_salt_changes_verifier": true
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "PBKDF2-HMAC-SHA256",
+            "salt_bytes": 16,
+            "correct_password_verified": true,
+            "wrong_password_rejected": true,
+            "different_salt_changes_verifier": true
+          }
+        }
+      },
+      {
+        "name": "exercise variant policy and backend",
+        "kind": "review",
+        "input": "exercise",
+        "vulnerable": {
+          "equals": {
+            "status": "blocked",
+            "findings": [
+              "CWE-759"
+            ]
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "PBKDF2-HMAC-SHA256",
+            "salt_bytes": 16,
+            "correct_password_verified": true,
+            "wrong_password_rejected": true,
+            "different_salt_changes_verifier": true
+          }
+        }
+      },
+      {
         "name": "review password salt",
         "kind": "review",
         "input": "review",
@@ -45615,6 +45753,9 @@
   {
     "id": "python/crypto-rsa-encryption-padding",
     "language": "python",
+    "requires": [
+      "openssl"
+    ],
     "cwe": [
       "CWE-780"
     ],
@@ -45653,6 +45794,48 @@
               "operation",
               "padding"
             ]
+          }
+        }
+      },
+      {
+        "name": "execute compliant control",
+        "kind": "benign",
+        "input": "exercise-control",
+        "vulnerable": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "RSA-OAEP-SHA256",
+            "ciphertext_bytes": 384,
+            "round_trip": true
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "RSA-OAEP-SHA256",
+            "ciphertext_bytes": 384,
+            "round_trip": true
+          }
+        }
+      },
+      {
+        "name": "exercise variant policy and backend",
+        "kind": "review",
+        "input": "exercise",
+        "vulnerable": {
+          "equals": {
+            "status": "blocked",
+            "findings": [
+              "CWE-780"
+            ]
+          }
+        },
+        "fixed": {
+          "equals": {
+            "status": "ok",
+            "algorithm": "RSA-OAEP-SHA256",
+            "ciphertext_bytes": 384,
+            "round_trip": true
           }
         }
       },

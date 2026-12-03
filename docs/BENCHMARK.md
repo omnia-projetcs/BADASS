@@ -12,8 +12,10 @@ containing spaces. Their paired outcomes may differ. `robustness` vectors exerci
 malformed inputs and must declare the vulnerable failure explicitly when relevant.
 Each case requires an identical benign vector and a discriminating vector.
 `configuration-review` cases use a `review` vector to compare findings on paired
-synthetic inventories. The local reviewer evaluates metadata under the specified
-fixture policy. Other scopes use an `attack` vector for the discriminating check.
+synthetic inventories and exercise the policy decision through a cryptographic
+operation. The local reviewer executes a compliant control in each variant and
+blocks requests that violate the fixture policy before invoking the backend.
+Other scopes use an `attack` vector for the discriminating check.
 
 `executable` examples perform actual operations in a temporary working directory.
 `handler-unit`, `state-machine-unit`, and `configuration-unit` examples validate an

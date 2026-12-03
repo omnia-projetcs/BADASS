@@ -3,7 +3,7 @@ FROM mcr.microsoft.com/dotnet/sdk:8.0-bookworm-slim
 # Build tools are installed once; regression execution needs no external network.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 gcc g++ golang-go \
-       php-cli ruby rustc nodejs npm default-jdk-headless ca-certificates \
+       php-cli ruby rustc nodejs npm default-jdk-headless ca-certificates openssl \
     && npm install --global typescript@5.6.3 \
     && rm -rf /var/lib/apt/lists/*
 
